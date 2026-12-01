@@ -1,0 +1,5 @@
+/target
+*.ric.json
+*.glb
+render.png
+Cargo.lock

@@ -1,0 +1,14 @@
+[package]
+name = "ricreami-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly bindings for the Ricreami Rust engine"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricreami-core = { path = "../ricreami-core" }
+serde_json = "1"
+wasm-bindgen = "0.2"
