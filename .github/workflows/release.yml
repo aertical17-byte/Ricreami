@@ -161,6 +161,13 @@ jobs:
     needs: [version, icons]
     if: needs.version.outputs.needs_release == 'true'
     runs-on: windows-latest
+    env:
+      # Optional code signing. Set both repository secrets to have the binaries
+      # and the installer signed with your certificate; without them the build
+      # is unsigned and Windows shows the SmartScreen prompt.
+      WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+      WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+      WINDOWS_TIMESTAMP_URL: http://timestamp.digicert.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -171,6 +178,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build binaries
         run: cargo build --release -p ricreami-app -p ricreami-mcp
+      - name: Sign the binaries (optional)
+        if: env.WINDOWS_PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "ricreami-signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          foreach ($file in @("target\release\ricreami.exe", "target\release\ricreami-mcp.exe")) {
+            & signtool sign /fd SHA256 /f $pfx /p $env:WINDOWS_PFX_PASSWORD `
+              /tr $env:WINDOWS_TIMESTAMP_URL /td SHA256 $file
+            if ($LASTEXITCODE -ne 0) { throw "signing failed for $file" }
+          }
+          Remove-Item $pfx -Force
       - name: Build the installer with Inno Setup
         shell: pwsh
         env:
@@ -182,6 +201,20 @@ jobs:
           $setup = "dist\Ricreami-$env:RICREAMI_VERSION-windows-x86_64-setup.exe"
           if (-not (Test-Path $setup)) { throw "installer was not produced" }
           Get-Item $setup | Select-Object Name, Length
+      - name: Sign the installer (optional)
+        if: env.WINDOWS_PFX_BASE64 != ''
+        shell: pwsh
+        env:
+          RICREAMI_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "ricreami-signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          $setup = "dist\Ricreami-$env:RICREAMI_VERSION-windows-x86_64-setup.exe"
+          & signtool sign /fd SHA256 /f $pfx /p $env:WINDOWS_PFX_PASSWORD `
+            /tr $env:WINDOWS_TIMESTAMP_URL /td SHA256 $setup
+          if ($LASTEXITCODE -ne 0) { throw "signing failed for the installer" }
+          & signtool verify /pa /v $setup
+          Remove-Item $pfx -Force
       - name: Package portable zip
         shell: pwsh
         env:

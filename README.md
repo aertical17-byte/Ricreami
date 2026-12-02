@@ -171,10 +171,21 @@ what Apple Silicon requires to launch a locally built binary. Gatekeeper still
 treats it as an unidentified developer: right-click the app and choose *Open* the
 first time, or allow it under *System Settings → Privacy & Security*.
 
-**Windows.** The installer is a standard Inno Setup wizard (per-user install by
-default, no admin prompt). It is not code-signed, so SmartScreen shows *Windows
-protected your PC* on first run: choose *More info → Run anyway*, or build from
-source if you prefer.
+**Windows.** `Ricreami-<version>-windows-x86_64-setup.exe` is a single,
+self-contained setup program compiled from `packaging/windows/ricreami.iss` with
+Inno Setup; the `.iss` is only its source and is never shipped. It installs
+per-user (no admin prompt), carries full file-version metadata (open
+*Properties → Details* to see product, version, publisher and description), and
+**upgrades in place**: the AppId is a fixed GUID, so a newer setup replaces the
+existing installation in the same folder and keeps its shortcuts, desktop icon
+and uninstall entry instead of adding a second Ricreami.
+
+The build is unsigned unless a certificate is provided. Without one, SmartScreen
+shows *Windows protected your PC* on first run: choose *More info → Run anyway*,
+or check the SHA-256 digest first. To sign, add the repository secrets
+`WINDOWS_PFX_BASE64` (base64 of your `.pfx`) and `WINDOWS_PFX_PASSWORD`; the
+release workflow then signs both binaries and the installer with `signtool`,
+timestamping them and verifying the signature.
 
 **Linux.** The AppImage needs no installation and no root. The `.deb` pulls
 `libxkbcommon0`, `libgl1` and `libx11-6`, which every desktop system already has.
