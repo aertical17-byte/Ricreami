@@ -1,179 +1,105 @@
+/* Ricreami palette for Docsify 5.
+ *
+ * The core theme is variable-driven (see dist/themes/core.min.css), so the dark
+ * look is applied by overriding those variables rather than by guessing
+ * selectors. Anything below the variable block is a small, explicit fallback for
+ * elements the variables do not cover.
+ */
+
 :root {
-  --ric-bg: #1d1d1f;
-  --ric-panel: #26262a;
-  --ric-panel-alt: #2b2b30;
-  --ric-border: #35353b;
-  --ric-text: #dcdcde;
-  --ric-muted: #9a9aa2;
-  --ric-accent: #f79122;
-  --ric-link: #6ea5e6;
+  color-scheme: dark;
+
+  /* Base surfaces */
+  --color-bg: #1d1d1f;
+  --color-text: #dcdcde;
+  --theme-color: #f79122;
+  --border-color: #35353b;
+
+  /* Headings and inline emphasis */
+  --heading-color: #f2f2f4;
+  --strong-color: #f2f2f4;
+  --mark-bg: #f7d488;
+
+  /* Links */
+  --link-color: #6ea5e6;
+  --link-color-hover: #f79122;
+  --link-underline-color: #6ea5e6;
+  --link-underline-color-hover: #f79122;
+
+  /* Sidebar */
+  --sidebar-bg: #141416;
+  --sidebar-border-color: #35353b;
+  --sidebar-color: #dcdcde;
+  --sidebar-link-color: #9a9aa2;
+  --sidebar-link-color-active: #f79122;
+  --sidebar-name-color: #f2f2f4;
+  --sidebar-group-title-color: #f2f2f4;
+
+  /* Top navigation */
+  --navbar-link-color: #9a9aa2;
+  --navbar-link-color-active: #f79122;
+
+  /* Code */
+  --code-bg: #2b2b30;
+  --code-color: #f0c07a;
+  --codeblock-bg: #141416;
+  --codeblock-color: #e6e6e8;
+
+  /* Tables */
+  --table-row-alt-bg: #26262a;
+
+  /* Quotes */
+  --blockquote-bg: rgba(247, 145, 34, 0.07);
+  --blockquote-border-color: #f79122;
+  --blockquote-border-width: 0 0 0 4px;
+  --blockquote-border-radius: 0;
+  --blockquote-color: #b6b6bd;
+
+  /* Cover */
+  --cover-bg: linear-gradient(150deg, #2a2a2f 0%, #141416 100%);
+  --cover-color: #dcdcde;
+  --cover-title-color: #f2f2f4;
+  --cover-bg-overlay: radial-gradient(transparent 55%, rgba(0, 0, 0, 0.35));
 }
 
+/* Fallbacks for the few elements the variables do not reach. */
 body {
-  background: var(--ric-bg);
-  color: var(--ric-text);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
-/* Sidebar ---------------------------------------------------------------- */
-.sidebar {
-  background: #141416;
-  border-right: 1px solid var(--ric-border);
-  color: var(--ric-text);
+.github-corner svg {
+  fill: var(--theme-color);
+  color: var(--color-bg);
 }
 
-.sidebar .app-name,
-.sidebar .app-name-link {
-  color: var(--ric-text);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.sidebar ul li a {
-  color: var(--ric-muted);
-  font-weight: 400;
-}
-
-.sidebar ul li a:hover,
-.sidebar ul li.active > a {
-  color: var(--ric-accent);
-}
-
-.sidebar ul li.active > a {
-  border-right: 2px solid var(--ric-accent);
-}
-
-/* Top navigation --------------------------------------------------------- */
-.app-nav a,
-.app-nav a:hover {
-  color: var(--ric-muted);
-}
-
-.app-nav a.active,
-.app-nav a:hover {
-  color: var(--ric-accent);
-}
-
-/* Content ---------------------------------------------------------------- */
-.markdown-section {
-  color: var(--ric-text);
-}
-
-.markdown-section h1,
-.markdown-section h2,
-.markdown-section h3,
-.markdown-section h4,
-.markdown-section strong {
-  color: #f2f2f4;
-}
-
-.markdown-section a {
-  color: var(--ric-link);
-}
-
-.markdown-section a:hover {
-  text-decoration: underline;
-}
-
-.markdown-section hr {
-  border-bottom: 1px solid var(--ric-border);
-}
-
-.markdown-section blockquote {
-  border-left: 3px solid var(--ric-accent);
-  color: var(--ric-muted);
-  background: rgba(247, 145, 34, 0.06);
-  padding: 8px 16px;
-}
-
-.markdown-section code {
-  background: var(--ric-panel-alt);
-  color: #f0c07a;
-  border-radius: 3px;
-}
-
-.markdown-section pre {
-  background: #141416;
-  border: 1px solid var(--ric-border);
-  border-radius: 6px;
-}
-
-.markdown-section pre > code {
-  background: transparent;
-  color: #e6e6e8;
-}
-
-.markdown-section table tr {
-  border-color: var(--ric-border);
-}
-
-.markdown-section table tr:nth-child(2n) {
-  background: var(--ric-panel);
-}
-
-.markdown-section table th,
-.markdown-section table td {
-  border-color: var(--ric-border);
-}
-
-.markdown-section table th {
-  color: #f2f2f4;
-}
-
-/* Search ----------------------------------------------------------------- */
 .search input {
   background: #141416;
-  border: 1px solid var(--ric-border);
-  color: var(--ric-text);
+  border: 1px solid var(--border-color);
+  color: var(--color-text);
 }
 
 .search .results-panel {
-  background: var(--ric-panel);
-  border: 1px solid var(--ric-border);
+  background: #26262a;
+  border: 1px solid var(--border-color);
 }
 
 .search .matching-post {
-  border-bottom: 1px solid var(--ric-border);
+  border-bottom: 1px solid var(--border-color);
 }
 
-/* Cover page ------------------------------------------------------------- */
-section.cover {
-  background: linear-gradient(150deg, #26262a 0%, #141416 100%);
+.search h2 {
+  color: var(--theme-color);
 }
 
-section.cover .cover-main > h1,
-section.cover .cover-main > p {
-  color: #f2f2f4;
+/* Keyboard hints and inline quotes read better slightly dimmed. */
+.markdown-section kbd {
+  background: #2b2b30;
+  border: 1px solid var(--border-color);
+  color: #dcdcde;
 }
 
-section.cover .cover-main blockquote {
-  color: var(--ric-muted);
-  border-left: none;
-  background: none;
-}
-
-section.cover .cover-main > p:last-child a {
-  border: 1px solid var(--ric-accent);
-  color: var(--ric-accent);
-  border-radius: 4px;
-}
-
-section.cover .cover-main > p:last-child a:last-child {
-  background: var(--ric-accent);
-  border-color: var(--ric-accent);
-  color: #1d1d1f;
-}
-
-/* Misc ------------------------------------------------------------------- */
-.sidebar-toggle {
-  background: #141416;
-}
-
-.progress {
-  background: var(--ric-accent);
-}
-
-@media (max-width: 768px) {
-  body.close .sidebar-toggle {
-    background: #141416;
-  }
+/* Keep long command lines from forcing a horizontal scrollbar. */
+.markdown-section pre > code {
+  white-space: pre;
 }
