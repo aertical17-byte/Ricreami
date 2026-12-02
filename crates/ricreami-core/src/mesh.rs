@@ -220,7 +220,7 @@ impl Mesh {
 
     pub fn apply_matrix(&mut self, matrix: Mat4) {
         for v in &mut self.vertices {
-            *v = matrix.transform_point3( *v );
+            *v = crate::math::transform_point( matrix, *v );
         }
     }
 

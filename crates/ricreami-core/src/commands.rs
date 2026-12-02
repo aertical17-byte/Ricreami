@@ -128,14 +128,16 @@ pub fn apply_command(scene: &mut Scene, cmd: &Command) -> CommandResult {
                 return CommandResult::err( format!( "primitive '{}' non valida. Scegli: {}", kind, options ) );
             };
             let label = name.clone().unwrap_or_else( || {
-                let mut base = primitive.as_str().to_string();
-                if let Some( first ) = base.get_mut( 0..1 ) {
-                    first.make_ascii_uppercase();
-                }
-                let mut unique = base.clone();
+                let raw = primitive.as_str();
+                let mut chars = raw.chars();
+                let capitalized = match chars.next() {
+                    Some( first ) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                    None => "Object".to_string(),
+                };
+                let mut unique = capitalized.clone();
                 let mut i = 2;
                 while scene.find_by_name( &unique ).is_some() {
-                    unique = format!( "{} {}", base, i );
+                    unique = format!( "{} {}", capitalized, i );
                     i += 1;
                 }
                 unique

@@ -262,21 +262,28 @@ impl Scene {
     }
 
     pub fn from_file(file: SceneFile) -> Self {
-        let objects = file.objects.into_iter().map( |o| Object {
-            id: o.id,
-            name: o.name,
-            mesh: Mesh::from_vertices_faces(
-                o.vertices.into_iter().map( |v| Vec3::new( v[0], v[1], v[2] ) ).collect(),
-                o.faces,
-            ),
-            position: Vec3::new( o.position[0], o.position[1], o.position[2] ),
-            rotation: Quat::from_array( o.rotation ),
-            scale: Vec3::new( o.scale[0], o.scale[1], o.scale[2] ),
-            material: o.material,
-            visible: o.visible,
-            selected_vertices: o.selected_vertices.into_iter().collect(),
-            selected_faces: o.selected_faces.into_iter().collect(),
-        } ).collect();
+        let mut objects: Vec<Object> = Vec::with_capacity( file.objects.len() );
+        for o in file.objects {
+            let vertices: Vec<Vec3> = o
+                .vertices
+                .iter()
+                .map( |v| Vec3::new( v[0], v[1], v[2] ) )
+                .collect();
+            let selected_vertices: HashSet<u32> = o.selected_vertices.into_iter().collect();
+            let selected_faces: HashSet<u32> = o.selected_faces.into_iter().collect();
+            objects.push( Object {
+                id: o.id,
+                name: o.name,
+                mesh: Mesh::from_vertices_faces( vertices, o.faces ),
+                position: Vec3::new( o.position[0], o.position[1], o.position[2] ),
+                rotation: Quat::from_array( o.rotation ),
+                scale: Vec3::new( o.scale[0], o.scale[1], o.scale[2] ),
+                material: o.material,
+                visible: o.visible,
+                selected_vertices,
+                selected_faces,
+            } );
+        }
         let lights = file.lights.into_iter().map( |l| Light {
             name: l.name,
             kind: l.kind,

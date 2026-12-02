@@ -333,7 +333,9 @@ impl RicreamiApp {
                     for face in &object.mesh.faces {
                         let screen: Vec<[i32; 2]> = face.iter()
                             .map( |&i| {
-                                let world = matrix.transform_point3( object.mesh.vertices[i as usize] );
+                                let world = ricreami_core::math::transform_point(
+                                    matrix, object.mesh.vertices[i as usize],
+                                );
                                 ricreami_core::render::project_point(
                                     &self.scene, world, w as u32, h as u32,
                                 )
@@ -362,7 +364,7 @@ impl RicreamiApp {
                     let matrix = self.scene.matrix_for( object );
                     for ( i, vertex ) in object.mesh.vertices.iter().enumerate() {
                         if object.selected_vertices.contains( &( i as u32 ) ) {
-                            let world = matrix.transform_point3( *vertex );
+                            let world = ricreami_core::math::transform_point( matrix, *vertex );
                             let p = ricreami_core::render::project_point(
                                 &self.scene, world, w as u32, h as u32,
                             );

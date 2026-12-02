@@ -8,23 +8,38 @@ pub struct CameraMatrices {
     pub view_projection: Mat4,
 }
 
-/// Matrici camera right-handed, come in Blender: -Z in avanti, +Y su.
+/// Matrici camera right-handed: guarda verso il target, +Y in alto.
+///
+/// Costruite a mano (colonne esplicite) invece di affidarsi a helper della
+/// libreria di matematica, così il comportamento resta verificabile qui.
 pub fn camera_matrices(scene: &Scene, width: u32, height: u32) -> CameraMatrices {
     let eye = scene.camera.eye();
     let target = scene.camera.target;
     let up = Vec3::Y;
-    let z_axis = ( eye - target ).normalize();
-    let x_axis = up.cross( z_axis ).normalize();
-    let y_axis = z_axis.cross( x_axis );
-    let view = Mat4::look_to_rh( eye, -z_axis, up );
-    let _ = ( x_axis, y_axis );
+
+    let forward = ( target - eye ).normalize();
+    let right = forward.cross( up ).normalize();
+    let up_axis = right.cross( forward );
+
+    // Column-major: le prime tre colonne sono gli assi della camera.
+    let view = Mat4::from_cols_array( &[
+        right.x, up_axis.x, -forward.x, 0.0,
+        right.y, up_axis.y, -forward.y, 0.0,
+        right.z, up_axis.z, -forward.z, 0.0,
+        -right.dot( eye ), -up_axis.dot( eye ), forward.dot( eye ), 1.0,
+    ] );
+
     let aspect = width as f32 / height.max( 1 ) as f32;
-    let projection = Mat4::perspective_rh(
-        scene.camera.fov_y,
-        aspect,
-        scene.camera.near,
-        scene.camera.far,
-    );
+    let scale = 1.0 / ( scene.camera.fov_y * 0.5 ).tan();
+    let range = scene.camera.near - scene.camera.far;
+
+    let projection = Mat4::from_cols_array( &[
+        scale / aspect, 0.0, 0.0, 0.0,
+        0.0, scale, 0.0, 0.0,
+        0.0, 0.0, ( scene.camera.far + scene.camera.near ) / range, -1.0,
+        0.0, 0.0, ( 2.0 * scene.camera.far * scene.camera.near ) / range, 0.0,
+    ] );
+
     CameraMatrices { view, projection, view_projection: projection * view }
 }
 
@@ -46,7 +61,7 @@ pub fn project_scene(scene: &Scene, width: u32, height: u32) -> Vec<ProjectedObj
         let matrix = mvp * world;
         let mut points = Vec::with_capacity( object.mesh.vertices.len() );
         for vertex in &object.mesh.vertices {
-            let p = matrix.project_point3( *vertex );
+            let p = crate::math::project_ndc( matrix, *vertex );
             points.push( [
                 ( ( p.x * 0.5 + 0.5 ) * width as f32 ) as i32,
                 ( ( 0.5 - p.y * 0.5 ) * height as f32 ) as i32,
@@ -87,7 +102,7 @@ pub fn project_scene(scene: &Scene, width: u32, height: u32) -> Vec<ProjectedObj
 
 pub fn project_point(scene: &Scene, point: Vec3, width: u32, height: u32) -> [i32; 2] {
     let mvp = camera_matrices( scene, width, height ).view_projection;
-    let p = mvp.project_point3( point );
+    let p = crate::math::project_ndc( mvp, point );
     [
         ( ( p.x * 0.5 + 0.5 ) * width as f32 ) as i32,
         ( ( 0.5 - p.y * 0.5 ) * height as f32 ) as i32,
@@ -107,10 +122,10 @@ pub fn render_to_image(scene: &Scene, width: u32, height: u32) -> Vec<u8> {
         let matrix = mvp * scene.matrix_for( object );
         let normal_matrix = scene.matrix_for( object );
         let pts: Vec<Vec3> = object.mesh.vertices.iter()
-            .map( |v| matrix.project_point3( *v ) )
+            .map( |v| crate::math::project_ndc( matrix, *v ) )
             .collect();
         for ( fi, face ) in object.mesh.faces.iter().enumerate() {
-            let n = normal_matrix.transform_vector3( normals[fi] ).normalize();
+            let n = crate::math::transform_vector( normal_matrix, normals[fi] ).normalize();
             let diff = n.dot( sun_dir ).max( 0.0 );
             let light = ( ambient + diff * 0.65 ).min( 1.0 );
             let r = ( object.material.base_color[0] * light * 255.0 ) as u8;
@@ -140,7 +155,7 @@ fn fill_triangle(buf: &mut [u8], width: u32, height: u32, tri: &[[i32; 2]], colo
     let max_y = a[1].max( b[1] ).max( c[1] ).min( height as i32 - 1 );
     let area = edge( a, b, c );
     if area == 0 { return; }
-    let grid = width * height;
+    let _ = width;
     for y in min_y..=max_y {
         for x in min_x..=max_x {
             let p = [ x, y ];
