@@ -199,7 +199,22 @@ macOS:
 curl -fsSL https://raw.githubusercontent.com/aertical17-byte/Ricreami/main/scripts/install.sh | sh
 ```
 
-### Verifying the build yourself
+### Building the installers yourself
+
+The same scripts the release workflow uses are runnable locally, on the matching
+operating system:
+
+```bash
+bash packaging/build-all.sh            # uses the version in Cargo.toml
+bash packaging/build-all.sh 0.1.0      # or an explicit version
+```
+
+This produces `.dmg` and `.tar.gz` on macOS, `.AppImage`, `.deb` and `.tar.gz` on
+Linux, and the Inno Setup `.exe` plus `.zip` on Windows (run it from Git Bash with
+Inno Setup 6 installed). Icons are rendered from `assets/*.svg` when
+`rsvg-convert`, ImageMagick or Inkscape is available, and skipped otherwise.
+
+### Verifying a build yourself
 
 ```bash
 cargo check --workspace --all-targets

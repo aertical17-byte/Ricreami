@@ -25,7 +25,13 @@ DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist
 OutputBaseFilename=Ricreami-{#MyAppVersion}-windows-x86_64-setup
+
+; The icon is generated from assets/logo.svg by the release workflow. Building
+; from a clean checkout without it still works, with the stock Inno Setup icon.
+#if FileExists(AddBackslash(SourcePath) + "..\..\icons\ricreami.ico")
 SetupIconFile=..\..\icons\ricreami.ico
+#endif
+
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
 SolidCompression=yes
