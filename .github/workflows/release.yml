@@ -5,13 +5,18 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 0.1.0 (default: from Cargo.toml)"
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: ${{ matrix.target }}
+    name: build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -72,11 +77,27 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publish release
+    name: publish release
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: v
+        shell: bash
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          elif [ -n "${{ inputs.version }}" ]; then
+            version="${{ inputs.version }}"
+          else
+            version="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')"
+          fi
+          echo "resolved version: ${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -90,10 +111,15 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: Ricreami ${{ steps.v.outputs.tag }}
           files: release/*
           generate_release_notes: true
           body: |
-            Ricreami ${{ github.ref_name }}
+            Ricreami ${{ steps.v.outputs.tag }}
 
-            Download the archive for your platform, unpack it and run `ricreami`.
-            See the README for build-from-source instructions and MCP setup.
+            Download the archive for your platform, unpack it, and run `ricreami`.
+            `ricreami-mcp` is the MCP stdio server; see the README for client setup.
+
+            Verify the build yourself with `cargo check --workspace --all-targets`
+            and `cargo test -p ricreami-core`.
