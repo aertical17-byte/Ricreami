@@ -93,8 +93,8 @@ documentation in context.
 ```json
 {"command": {"op": "reset_demo"}}
 {"command": {"op": "add_primitive", "kind": "torus", "name": "Ring"}}
-{"command": {"op": "transform", "id": 6, "location": [0, 1.5, 0], "rotation_deg": [90, 0, 0]}}
-{"command": {"op": "set_material", "id": 6, "color": [0.85, 0.65, 0.2, 1.0], "metallic": 1.0, "roughness": 0.15}}
+{"command": {"op": "transform", "id": 4, "location": [0, 1.5, 0], "rotation_deg": [90, 0, 0]}}
+{"command": {"op": "set_material", "id": 4, "color": [0.85, 0.65, 0.2, 1.0], "metallic": 1.0, "roughness": 0.15}}
 {"command": {"op": "set_camera", "yaw_deg": 35, "pitch_deg": 25, "distance": 9}}
 {"command": {"op": "render", "path": "ring.png", "width": 1600, "height": 1200}}
 {"command": {"op": "export_glb", "path": "ring.glb"}}

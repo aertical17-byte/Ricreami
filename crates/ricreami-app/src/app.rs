@@ -1,10 +1,10 @@
 use eframe::egui;
 use egui::{ Color32, RichText, Vec2 };
-use ricreami_core::animation::{ AnimProp, Easing };
+use ricreami_core::animation::AnimProp;
 use ricreami_core::commands::{ apply_command, Command };
 use ricreami_core::math::{ euler_deg, EulerRot, Vec3 };
 use ricreami_core::mesh::PrimitiveKind;
-use ricreami_core::scene::{ Object, Scene };
+use ricreami_core::scene::Scene;
 use std::path::PathBuf;
 
 const BG: Color32 = Color32::from_rgb( 24, 24, 26 );
@@ -303,7 +303,10 @@ impl RicreamiApp {
             ui.painter().image( texture.id(), rect, uv, Color32::WHITE );
         }
         ui.painter().rect_stroke(
-            rect, 4.0, egui::Stroke::new( 1.0, PANEL_ALT ), egui::StrokeKind::Inside,
+            rect,
+            egui::CornerRadius::same( 4 ),
+            egui::Stroke::new( 1.0, PANEL_ALT ),
+            egui::StrokeKind::Inside,
         );
 
         if response.dragged_by( egui::PointerButton::Primary ) {
@@ -380,11 +383,14 @@ impl RicreamiApp {
         for proj in &projected {
             if Some( proj.id ) != selected_id { continue; }
             for poly in &proj.polygons {
-                let points: Vec<Vec2> = poly.iter()
-                    .map( |p| rect.min + Vec2::new( p[0] as f32, p[1] as f32 ) )
+                let points: Vec<egui::Pos2> = poly.iter()
+                    .map( |p| egui::pos2(
+                        rect.min.x + p[0] as f32,
+                        rect.min.y + p[1] as f32,
+                    ) )
                     .collect();
                 ui.painter().add( egui::Shape::closed_line(
-                    points, egui::Stroke::new( 2.0, SELECT ),
+                    points, egui::Stroke::new( 2.0_f32, SELECT ),
                 ) );
             }
         }
@@ -749,7 +755,7 @@ impl eframe::App for RicreamiApp {
         visuals.extreme_bg_color = PANEL_ALT;
         visuals.override_text_color = Some( TEXT );
         visuals.selection.bg_fill = Color32::from_rgb( 60, 90, 130 );
-        visuals.selection.stroke = egui::Stroke::new( 1.0, TEXT );
+        visuals.selection.stroke = egui::Stroke::new( 1.0_f32, TEXT );
         ctx.set_visuals( visuals );
 
         egui::TopBottomPanel::top( "top" ).show( ctx, |ui| {
@@ -793,7 +799,7 @@ impl eframe::App for RicreamiApp {
             } );
 
         egui::CentralPanel::default()
-            .frame( egui::Frame::default().fill( BG ).inner_margin( 8.0 ) )
+            .frame( egui::Frame::default().fill( BG ).inner_margin( egui::Margin::same( 8 ) ) )
             .show( ctx, |ui| {
                 self.draw_viewport( ui, ctx );
             } );

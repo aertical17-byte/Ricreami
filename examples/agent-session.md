@@ -17,13 +17,13 @@ The agent reads the scene first to learn existing ids instead of guessing.
 {"command": {"op": "add_primitive", "kind": "torus", "name": "Ring"}}
 ```
 
-> `creato 'Ring' (id 6)`
-> `{"id": 6, "name": "Ring"}`
+> `creato 'Ring' (id 4)`
+> `{"id": 4, "name": "Ring"}`
 
 **Agent → `ricreami_command`**
 
 ```json
-{"command": {"op": "transform", "id": 6, "location": [0, 1.5, 0], "rotation_deg": [90, 0, 0]}}
+{"command": {"op": "transform", "id": 4, "location": [0, 1.5, 0], "rotation_deg": [90, 0, 0]}}
 ```
 
 > `trasformato 'Ring'`
@@ -31,7 +31,7 @@ The agent reads the scene first to learn existing ids instead of guessing.
 **Agent → `ricreami_command`**
 
 ```json
-{"command": {"op": "set_material", "id": 6, "color": [0.85, 0.65, 0.2, 1.0], "metallic": 1.0, "roughness": 0.15}}
+{"command": {"op": "set_material", "id": 4, "color": [0.85, 0.65, 0.2, 1.0], "metallic": 1.0, "roughness": 0.15}}
 ```
 
 > `materiale aggiornato: 'Ring'`
@@ -39,16 +39,16 @@ The agent reads the scene first to learn existing ids instead of guessing.
 **Agent → `ricreami_command`**
 
 ```json
-{"command": {"op": "keyframe", "id": 6, "property": "rotation", "frame": 0, "value": [90, 0, 0]}}
+{"command": {"op": "keyframe", "id": 4, "property": "rotation", "frame": 0, "value": [90, 0, 0]}}
 ```
 
-> `keyframe rotation @0 su 6`
+> `keyframe rotation @0 su 4`
 
 ```json
-{"command": {"op": "keyframe", "id": 6, "property": "rotation", "frame": 60, "value": [90, 360, 0]}}
+{"command": {"op": "keyframe", "id": 4, "property": "rotation", "frame": 60, "value": [90, 360, 0]}}
 ```
 
-> `keyframe rotation @60 su 6`
+> `keyframe rotation @60 su 4`
 
 **Agent → `ricreami_command`**
 
