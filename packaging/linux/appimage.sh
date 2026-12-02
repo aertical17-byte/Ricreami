@@ -35,8 +35,12 @@ RUN
 chmod +x "${APPDIR}/AppRun"
 
 TOOL="$(mktemp -d)/appimagetool"
-curl -fsSL -o "${TOOL}" \
-  "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
+if ! curl -fsSL -o "${TOOL}" \
+  "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"; then
+  # Older location, kept as a fallback if the project moves its releases again.
+  curl -fsSL -o "${TOOL}" \
+    "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
+fi
 chmod +x "${TOOL}"
 
 # --appimage-extract-and-run avoids needing FUSE inside CI containers.
