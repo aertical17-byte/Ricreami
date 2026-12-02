@@ -1,5 +1,6 @@
 use crate::math::{ Mat4, Vec3 };
 use crate::scene::Scene;
+use serde::Serialize;
 
 pub struct CameraMatrices {
     pub view: Mat4,
@@ -27,7 +28,7 @@ pub fn camera_matrices(scene: &Scene, width: u32, height: u32) -> CameraMatrices
     CameraMatrices { view, projection, view_projection: projection * view }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub struct ProjectedObject {
     pub id: u64,
     pub name: String,
