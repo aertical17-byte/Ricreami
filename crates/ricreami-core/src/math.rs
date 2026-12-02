@@ -5,9 +5,22 @@ pub fn euler_deg(x: f32, y: f32, z: f32) -> Quat {
     Quat::from_euler(EulerRot::XYZ, x.to_radians(), y.to_radians(), z.to_radians())
 }
 
-/// Matrice modello: scala, ruota, trasla.
+/// Matrice modello: scala, ruota, trasla (colonne esplicite).
 pub fn trs(position: Vec3, rotation: Quat, scale: Vec3) -> Mat4 {
-    Mat4::from_scale_rotation_translation(scale, rotation, position)
+    let q = rotation.to_array();
+    let (x, y, z, w) = (q[0], q[1], q[2], q[3]);
+    let (x2, y2, z2) = (x + x, y + y, z + z);
+    let (xx, xy, xz) = (x * x2, x * y2, x * z2);
+    let (yy, yz, zz) = (y * y2, y * z2, z * z2);
+    let (wx, wy, wz) = (w * x2, w * y2, w * z2);
+
+    let (sx, sy, sz) = (scale.x, scale.y, scale.z);
+    Mat4::from_cols_array(&[
+        (1.0 - (yy + zz)) * sx, (xy + wz) * sx, (xz - wy) * sx, 0.0,
+        (xy - wz) * sy, (1.0 - (xx + zz)) * sy, (yz + wx) * sy, 0.0,
+        (xz + wy) * sz, (yz - wx) * sz, (1.0 - (xx + yy)) * sz, 0.0,
+        position.x, position.y, position.z, 1.0,
+    ])
 }
 
 /// Trasforma un punto (w = 1) con una matrice 4x4.

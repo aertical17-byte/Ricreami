@@ -20,12 +20,12 @@ jobs:
           components: rustfmt, clippy
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
-      - name: Check core and MCP
-        run: cargo check -p ricreami-core -p ricreami-mcp -p ricreami-wasm --all-targets
+      - name: Check core, MCP and WASM bindings
+        run: cargo check --quiet -p ricreami-core -p ricreami-mcp -p ricreami-wasm --all-targets
       - name: Test core
-        run: cargo test -p ricreami-core
+        run: cargo test --quiet -p ricreami-core
       - name: Check desktop app
-        run: cargo check -p ricreami-app
+        run: cargo check --quiet -p ricreami-app
 
   wasm:
     runs-on: ubuntu-latest
@@ -38,4 +38,4 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
       - name: Check WASM target
-        run: cargo check -p ricreami-wasm --target wasm32-unknown-unknown
+        run: cargo check --quiet -p ricreami-wasm --target wasm32-unknown-unknown
