@@ -1,7 +1,7 @@
 use crate::animation::{ AnimProp, Easing, Keyframe, Track };
 use crate::math::{ euler_deg, Vec3 };
 use crate::mesh::PrimitiveKind;
-use crate::scene::{ Light, LightKind, Material, Scene };
+use crate::scene::{ Light, LightKind, Scene };
 use serde::{ Deserialize, Serialize };
 use std::path::PathBuf;
 
@@ -279,7 +279,7 @@ pub fn apply_command(scene: &mut Scene, cmd: &Command) -> CommandResult {
             if scene.tracks.len() < before {
                 CommandResult::ok( format!( "traccia {} rimossa", prop.as_str() ) )
             } else {
-                CommandResult::err( "traccia non trovata".into() )
+                CommandResult::err( "traccia non trovata" )
             }
         }
         Command::SetFrame { frame } => {

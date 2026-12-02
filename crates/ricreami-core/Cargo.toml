@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 description = "Ricreami engine: fast Rust mesh, scene, animation, render and export core"
 
 [dependencies]
