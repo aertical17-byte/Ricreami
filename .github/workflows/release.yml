@@ -129,6 +129,10 @@ jobs:
     name: macOS arm64
     needs: [version, icons]
     if: needs.version.outputs.needs_release == 'true'
+    # macOS runners are intermittently unavailable on the free tier. Never let
+    # that block publishing Linux and Windows artefacts.
+    continue-on-error: true
+    timeout-minutes: 25
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -234,7 +238,7 @@ jobs:
   publish:
     name: publish release
     needs: [version, linux, macos, windows]
-    if: needs.version.outputs.needs_release == 'true'
+    if: always() && needs.version.outputs.needs_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -243,6 +247,14 @@ jobs:
       - name: Collect artifacts and checksums
         run: |
           mkdir -p release
+          count=$(find artifacts -type f \( \
+            -name '*.dmg' -o -name '*.exe' -o -name '*.AppImage' \
+            -o -name '*.deb' -o -name '*.tar.gz' -o -name '*.zip' \) | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "No packages were produced at all; refusing to publish an empty release."
+            exit 1
+          fi
+          echo "Publishing $count package files"
           find artifacts -type f \( \
             -name '*.dmg' -o -name '*.exe' -o -name '*.AppImage' \
             -o -name '*.deb' -o -name '*.tar.gz' -o -name '*.zip' \) \
