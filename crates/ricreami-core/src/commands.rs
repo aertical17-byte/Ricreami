@@ -86,26 +86,30 @@ fn parse_light_kind(s: Option<&str>) -> Result<LightKind, String> {
     }
 }
 
+fn rotation_degrees(object: &crate::scene::Object) -> [f32; 3] {
+    let e = object.rotation.to_euler( crate::math::EulerRot::XYZ );
+    [ e.0.to_degrees(), e.1.to_degrees(), e.2.to_degrees() ]
+}
+
 fn scene_summary(scene: &Scene) -> serde_json::Value {
+    let objects: Vec<serde_json::Value> = scene.objects.iter().map( |o| serde_json::json!({
+        "id": o.id,
+        "name": o.name,
+        "location": o.position.to_array(),
+        "rotation_deg": rotation_degrees( o ),
+        "scale": o.scale.to_array(),
+        "vertices": o.mesh.vertices.len(),
+        "faces": o.mesh.faces.len(),
+        "color": o.material.base_color,
+    }) ).collect();
+
     serde_json::json!({
         "frame": scene.frame,
         "fps": scene.fps,
         "object_count": scene.objects.len(),
         "light_count": scene.lights.len(),
         "track_count": scene.tracks.len(),
-        "objects": scene.objects.iter().map( |o| serde_json::json!({
-            "id": o.id,
-            "name": o.name,
-            "location": o.position.to_array(),
-            "rotation_deg": {
-                let e = o.rotation.to_euler( crate::math::EulerRot::XYZ );
-                [ e.0.to_degrees(), e.1.to_degrees(), e.2.to_degrees() ]
-            },
-            "scale": o.scale.to_array(),
-            "vertices": o.mesh.vertices.len(),
-            "faces": o.mesh.faces.len(),
-            "color": o.material.base_color,
-        }) ).collect::<Vec<_>>(),
+        "objects": objects,
         "camera": {
             "target": scene.camera.target.to_array(),
             "distance": scene.camera.distance,

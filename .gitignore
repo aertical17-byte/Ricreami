@@ -1,5 +1,7 @@
 /target
 *.ric.json
 *.glb
+*.obj
 render.png
+examples/*.png
 Cargo.lock

@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Ricreami are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-10-23
+
+First working release.
+
+### Added
+
+- `ricreami-core` engine crate:
+  - `Mesh` with triangle storage, derived face and vertex normals, and six
+    primitives (cube, sphere, plane, cylinder, cone, torus).
+  - Mesh operations: vertex/face selection sets, subdivide (1 → 4 triangles),
+    face extrude, face deletion with index remapping.
+  - `Scene` with objects, lights (sun / point / area), orbit camera, and a JSON
+    DTO round-trip (`scene.ric.json`).
+  - Keyframe animation on location, rotation and scale, with linear and smooth
+    easing, sampled per frame.
+  - CPU rasterizer producing PNG output (`render_to_image`, `render_png`).
+  - glTF 2.0 binary export (`.glb`) and Wavefront export (`.obj`).
+  - Single mutation entry point: the `Command` enum and `apply_command`.
+- `ricreami-app` desktop editor built on egui/eframe:
+  - Dark Blender-style layout: top bar, primitive toolbar, viewport, right
+    property panel, status bar.
+  - Orbit / zoom / click-to-select viewport, wireframe overlay for the selection.
+  - Object mode and Edit mode (vertex/face selection, subdivide, extrude).
+  - Material editor (base color, metallic, roughness), light list, camera sliders.
+  - Animation tab with frame slider, play/pause and keyframe insertion.
+  - MCP/AI tab with a command console and log.
+  - Save / open of `scene.ric.json`; PNG, GLB and OBJ export.
+- `ricreami-mcp`: MCP server over stdio exposing `ricreami_command`,
+  `ricreami_scene` and `ricreami_help`, persisting to the shared scene file.
+- `ricreami-wasm`: `wasm-bindgen` bindings (`Ricreami` class with `command`,
+  `sceneJson`, `setSceneJson`, `render`, `projectScene`).
+- CI on GitHub Actions: `cargo check` for all crates, core tests, and a WASM
+  target check.
+- Release workflow building binaries for Linux, macOS and Windows on `v*` tags.
+
+### Known limitations
+
+- Flat-shaded CPU rendering; no shadows, textures or transparency.
+- No undo stack, no modifier stack, no UV editing.
+- One keyframe track per object per property.

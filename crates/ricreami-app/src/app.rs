@@ -164,14 +164,16 @@ impl RicreamiApp {
     }
 
     fn render_texture(&mut self, ctx: &egui::Context) {
-        let image = self.color_image();
-        let mut created = None;
-        match self.viewport_texture.as_ref() {
-            Some( texture ) => texture.set( image, egui::TextureOptions::NEAREST ),
-            None => created = Some( ctx.load_texture( "viewport", image, egui::TextureOptions::NEAREST ) ),
+        if self.viewport_texture.is_none() {
+            let image = self.color_image();
+            self.viewport_texture = Some(
+                ctx.load_texture( "viewport", image, egui::TextureOptions::NEAREST ),
+            );
+            return;
         }
-        if let Some( texture ) = created {
-            self.viewport_texture = Some( texture );
+        let image = self.color_image();
+        if let Some( texture ) = self.viewport_texture.as_mut() {
+            texture.set( image, egui::TextureOptions::NEAREST );
         }
     }
 
@@ -564,10 +566,14 @@ impl RicreamiApp {
         let frame = self.scene.frame;
         ui.label( format!( "Frame {} / {} · {} fps", frame, FULL_FRAME, self.scene.fps ) );
         ui.horizontal( |ui| {
-            if ui.button( "◀◀" ).clicked() { self.scene.frame = 0; ricreami_core::animation::evaluate( &mut self.scene, 0 ); }
+            if ui.button( "◀◀" ).clicked() {
+                self.scene.frame = 0;
+                ricreami_core::animation::evaluate( &mut self.scene, 0 );
+            }
             if ui.button( "◀" ).clicked() {
-                self.scene.frame = self.scene.frame.saturating_sub( 1 );
-                ricreami_core::animation::evaluate( &mut self.scene, self.scene.frame );
+                let target = self.scene.frame.saturating_sub( 1 );
+                self.scene.frame = target;
+                ricreami_core::animation::evaluate( &mut self.scene, target );
             }
             let label = if self.playing { "⏸" } else { "▶" };
             if ui.button( label ).clicked() { self.playing = !self.playing; }
@@ -578,7 +584,8 @@ impl RicreamiApp {
             ui.checkbox( &mut self.playing, "Loop" );
         } );
         if ui.add( egui::Slider::new( &mut self.scene.frame, 0..=FULL_FRAME ).text( "Frame" ) ).dragged() {
-            ricreami_core::animation::evaluate( &mut self.scene, self.scene.frame );
+            let target = self.scene.frame;
+            ricreami_core::animation::evaluate( &mut self.scene, target );
         }
 
         ui.separator();
@@ -643,7 +650,7 @@ impl RicreamiApp {
                 "Traccia rimossa".into(),
             ) );
         }
-        for ( cmd, note ) in queued { self.run( cmd, &note ); }
+        for ( cmd, note ) in queued.drain( .. ) { self.run( cmd, &note ); }
     }
 
     fn draw_mcp_panel(&mut self, ui: &mut egui::Ui) {
@@ -738,7 +745,8 @@ impl eframe::App for RicreamiApp {
         visuals.panel_fill = PANEL;
         visuals.extreme_bg_color = PANEL_ALT;
         visuals.override_text_color = Some( TEXT );
-        visuals.selection = Color32::from_rgb( 60, 90, 130 );
+        visuals.selection.bg_fill = Color32::from_rgb( 60, 90, 130 );
+        visuals.selection.stroke = egui::Stroke::new( 1.0, TEXT );
         ctx.set_visuals( visuals );
 
         egui::TopBottomPanel::top( "top" ).show( ctx, |ui| {
