@@ -2,6 +2,12 @@
 
 <img src="assets/logo.svg" alt="Ricreami logo" width="120" height="120">
 
+**Documentation:** https://aertical17-byte.github.io/Ricreami/
+
+[Documentation](https://aertical17-byte.github.io/Ricreami/) ·
+[Install](docs/install.md) · [Usage](docs/usage.md) · [MCP](docs/mcp.md) ·
+[Architecture](docs/architecture.md)
+
 A Blender-inspired 3D studio written in Rust: fast geometry core, native desktop
 editor, built-in MCP server for AI agents, and WebAssembly bindings from the same
 engine.
@@ -61,6 +67,8 @@ contract between the editor and any agent connected over MCP.
 
 ## Documentation
 
+Published at **https://aertical17-byte.github.io/Ricreami/**.
+
 The manual lives in [`docs/`](docs) and is a
 [Docsify](https://docsify.js.org) site: plain Markdown rendered in the browser,
 with no build step and no generated HTML.
@@ -70,7 +78,9 @@ with no build step and no generated HTML.
 - `docs/_sidebar.md` and `docs/_navbar.md` define the navigation,
   `docs/assets/theme.css` applies the editor's palette.
 
-Read it locally:
+That address is the standard GitHub Pages location for this repository; it starts
+serving once Pages is switched on (*Settings → Pages → Source: GitHub Actions*).
+Until then, read the pages in the repository, or serve them locally:
 
 ```bash
 python3 -m http.server -d docs 8080    # then open http://localhost:8080
@@ -79,10 +89,10 @@ python3 -m http.server -d docs 8080    # then open http://localhost:8080
 Opening `docs/index.html` directly from the filesystem does not work: Docsify
 fetches the Markdown over HTTP, so it needs a server.
 
-On GitHub, `.github/workflows/docs.yml` publishes `docs/` to Pages when the site
-is enabled (*Settings → Pages → Source: GitHub Actions*). Pages for private
-repositories requires a paid plan, so a public repository or a local server is the
-simplest option.
+Note: GitHub Pages for a **private** repository requires a paid plan. With the
+repository private on a free account, use the local server above (or make the
+repository public) — `.github/workflows/docs.yml` is already set up for the moment
+Pages becomes available.
 
 ## How it works
 

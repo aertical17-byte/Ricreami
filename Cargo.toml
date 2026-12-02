@@ -8,6 +8,7 @@ edition = "2021"
 license = "MIT"
 authors = ["Ricreami contributors"]
 repository = "https://github.com/aertical17-byte/Ricreami"
+documentation = "https://aertical17-byte.github.io/Ricreami/"
 rust-version = "1.88"
 
 [profile.release]
