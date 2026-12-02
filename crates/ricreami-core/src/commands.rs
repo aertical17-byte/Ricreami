@@ -129,7 +129,9 @@ pub fn apply_command(scene: &mut Scene, cmd: &Command) -> CommandResult {
             };
             let label = name.clone().unwrap_or_else( || {
                 let mut base = primitive.as_str().to_string();
-                base.get_mut( 0..1 ).map( |c| c.make_ascii_uppercase() );
+                if let Some( first ) = base.get_mut( 0..1 ) {
+                    first.make_ascii_uppercase();
+                }
                 let mut unique = base.clone();
                 let mut i = 2;
                 while scene.find_by_name( &unique ).is_some() {
