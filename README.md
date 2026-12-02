@@ -29,6 +29,7 @@ workspace, no scripting layer between you and the geometry.
 ## Contents
 
 - [What it does](#what-it-does)
+- [Documentation](#documentation)
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -57,6 +58,31 @@ workspace, no scripting layer between you and the geometry.
 
 Everything is stored in a plain JSON scene file (`scene.ric.json`), which is the
 contract between the editor and any agent connected over MCP.
+
+## Documentation
+
+The manual lives in [`docs/`](docs) and is a
+[Docsify](https://docsify.js.org) site: plain Markdown rendered in the browser,
+with no build step and no generated HTML.
+
+- [Overview](docs/README.md) · [Install](docs/install.md) · [Usage](docs/usage.md)
+  · [MCP](docs/mcp.md) · [Architecture](docs/architecture.md)
+- `docs/_sidebar.md` and `docs/_navbar.md` define the navigation,
+  `docs/assets/theme.css` applies the editor's palette.
+
+Read it locally:
+
+```bash
+python3 -m http.server -d docs 8080    # then open http://localhost:8080
+```
+
+Opening `docs/index.html` directly from the filesystem does not work: Docsify
+fetches the Markdown over HTTP, so it needs a server.
+
+On GitHub, `.github/workflows/docs.yml` publishes `docs/` to Pages when the site
+is enabled (*Settings → Pages → Source: GitHub Actions*). Pages for private
+repositories requires a paid plan, so a public repository or a local server is the
+simplest option.
 
 ## How it works
 
@@ -299,7 +325,7 @@ keyframe a rotation over 60 frames”*, and reload the scene in the editor
 (*Apri*) to see the result. After each mutating call the server persists the scene,
 so the file on disk is always the current state.
 
-The full operation list is in [docs/MCP.md](docs/MCP.md). Quick example:
+The full operation list is in [docs/mcp.md](docs/mcp.md). Quick example:
 
 ```json
 {"op": "add_primitive", "kind": "torus"}
@@ -351,7 +377,7 @@ native editor operate on identical geometry.
 │   ├── ricreami-app            native desktop editor (egui / eframe)
 │   ├── ricreami-mcp            MCP stdio server
 │   └── ricreami-wasm           wasm-bindgen bindings
-├── docs                        architecture, MCP reference, command reference
+├── docs                        Docsify site: overview, install, usage, MCP, architecture
 ├── examples                    agent sessions and command snippets
 ├── assets                      logo and disk image background (SVG sources)
 ├── packaging                   macOS bundle + dmg, Windows Inno Setup, Linux AppImage/deb

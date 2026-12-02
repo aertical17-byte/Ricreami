@@ -2,7 +2,7 @@
 
 This document explains how the pieces of Ricreami fit together. It is meant for
 someone about to change the code, not for a first-time user (see the
-[README](../README.md) for that).
+[overview](README.md) for that).
 
 ## Workspace
 

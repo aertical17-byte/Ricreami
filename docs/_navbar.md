@@ -1,0 +1,6 @@
+* [Overview](README.md)
+* [Install](install.md)
+* [Usage](usage.md)
+* [MCP](mcp.md)
+* [Architecture](architecture.md)
+* [GitHub](https://github.com/aertical17-byte/Ricreami)

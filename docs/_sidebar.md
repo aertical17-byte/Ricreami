@@ -1,0 +1,11 @@
+- [Overview](README.md)
+- **Getting started**
+  - [Install](install.md)
+  - [Usage](usage.md)
+- **Reference**
+  - [MCP server](mcp.md)
+  - [Architecture](architecture.md)
+- **Project**
+  - [Contributing](https://github.com/aertical17-byte/Ricreami/blob/main/CONTRIBUTING.md)
+  - [Changelog](https://github.com/aertical17-byte/Ricreami/blob/main/CHANGELOG.md)
+  - [Source](https://github.com/aertical17-byte/Ricreami)

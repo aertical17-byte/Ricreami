@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no, viewport-fit=cover">
+
+  <title>Ricreami — documentation</title>
+  <meta name="description"
+    content="Ricreami: a Blender-inspired 3D studio written in Rust, with a native editor and a built-in MCP server for AI agents.">
+
+  <link rel="icon" href="assets/logo.svg">
+
+  <!-- Docsify core theme, then the Ricreami palette on top (see assets/theme.css) -->
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css">
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <script>
+    window.$docsify = {
+      name: 'Ricreami',
+      repo: 'aertical17-byte/Ricreami',
+      homepage: 'README.md',
+
+      // Navigation. Every page is a Markdown file in this folder.
+      loadSidebar: true,
+      loadNavbar: true,
+      coverpage: true,
+      subMaxLevel: 2,
+      maxLevel: 0,
+      auto2top: true,
+      notFoundPage: true,
+
+      search: {
+        placeholder: 'Search the documentation',
+        noData: 'No matches.',
+        depth: 3
+      }
+    };
+  </script>
+
+  <script src="//cdn.jsdelivr.net/npm/docsify@5/dist/docsify.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@5/dist/plugins/zoom-image.min.js"></script>
+</body>
+
+</html>

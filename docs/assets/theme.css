@@ -1,0 +1,179 @@
+:root {
+  --ric-bg: #1d1d1f;
+  --ric-panel: #26262a;
+  --ric-panel-alt: #2b2b30;
+  --ric-border: #35353b;
+  --ric-text: #dcdcde;
+  --ric-muted: #9a9aa2;
+  --ric-accent: #f79122;
+  --ric-link: #6ea5e6;
+}
+
+body {
+  background: var(--ric-bg);
+  color: var(--ric-text);
+}
+
+/* Sidebar ---------------------------------------------------------------- */
+.sidebar {
+  background: #141416;
+  border-right: 1px solid var(--ric-border);
+  color: var(--ric-text);
+}
+
+.sidebar .app-name,
+.sidebar .app-name-link {
+  color: var(--ric-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sidebar ul li a {
+  color: var(--ric-muted);
+  font-weight: 400;
+}
+
+.sidebar ul li a:hover,
+.sidebar ul li.active > a {
+  color: var(--ric-accent);
+}
+
+.sidebar ul li.active > a {
+  border-right: 2px solid var(--ric-accent);
+}
+
+/* Top navigation --------------------------------------------------------- */
+.app-nav a,
+.app-nav a:hover {
+  color: var(--ric-muted);
+}
+
+.app-nav a.active,
+.app-nav a:hover {
+  color: var(--ric-accent);
+}
+
+/* Content ---------------------------------------------------------------- */
+.markdown-section {
+  color: var(--ric-text);
+}
+
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4,
+.markdown-section strong {
+  color: #f2f2f4;
+}
+
+.markdown-section a {
+  color: var(--ric-link);
+}
+
+.markdown-section a:hover {
+  text-decoration: underline;
+}
+
+.markdown-section hr {
+  border-bottom: 1px solid var(--ric-border);
+}
+
+.markdown-section blockquote {
+  border-left: 3px solid var(--ric-accent);
+  color: var(--ric-muted);
+  background: rgba(247, 145, 34, 0.06);
+  padding: 8px 16px;
+}
+
+.markdown-section code {
+  background: var(--ric-panel-alt);
+  color: #f0c07a;
+  border-radius: 3px;
+}
+
+.markdown-section pre {
+  background: #141416;
+  border: 1px solid var(--ric-border);
+  border-radius: 6px;
+}
+
+.markdown-section pre > code {
+  background: transparent;
+  color: #e6e6e8;
+}
+
+.markdown-section table tr {
+  border-color: var(--ric-border);
+}
+
+.markdown-section table tr:nth-child(2n) {
+  background: var(--ric-panel);
+}
+
+.markdown-section table th,
+.markdown-section table td {
+  border-color: var(--ric-border);
+}
+
+.markdown-section table th {
+  color: #f2f2f4;
+}
+
+/* Search ----------------------------------------------------------------- */
+.search input {
+  background: #141416;
+  border: 1px solid var(--ric-border);
+  color: var(--ric-text);
+}
+
+.search .results-panel {
+  background: var(--ric-panel);
+  border: 1px solid var(--ric-border);
+}
+
+.search .matching-post {
+  border-bottom: 1px solid var(--ric-border);
+}
+
+/* Cover page ------------------------------------------------------------- */
+section.cover {
+  background: linear-gradient(150deg, #26262a 0%, #141416 100%);
+}
+
+section.cover .cover-main > h1,
+section.cover .cover-main > p {
+  color: #f2f2f4;
+}
+
+section.cover .cover-main blockquote {
+  color: var(--ric-muted);
+  border-left: none;
+  background: none;
+}
+
+section.cover .cover-main > p:last-child a {
+  border: 1px solid var(--ric-accent);
+  color: var(--ric-accent);
+  border-radius: 4px;
+}
+
+section.cover .cover-main > p:last-child a:last-child {
+  background: var(--ric-accent);
+  border-color: var(--ric-accent);
+  color: #1d1d1f;
+}
+
+/* Misc ------------------------------------------------------------------- */
+.sidebar-toggle {
+  background: #141416;
+}
+
+.progress {
+  background: var(--ric-accent);
+}
+
+@media (max-width: 768px) {
+  body.close .sidebar-toggle {
+    background: #141416;
+  }
+}
