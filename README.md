@@ -325,4 +325,4 @@ Known gaps, stated plainly:
 
 ## License
 
-MIT OR Apache-2.0, at your option. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

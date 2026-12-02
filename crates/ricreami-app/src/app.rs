@@ -695,7 +695,8 @@ impl RicreamiApp {
         egui::Window::new( "Scorciatoie e guida" )
             .collapsible( false )
             .resizable( false )
-            .show( ctx, &mut self.show_shortcuts, |ui| {
+            .open( &mut self.show_shortcuts )
+            .show( ctx, |ui| {
                 ui.label( "Drag sinistro: orbita camera" );
                 ui.label( "Rotella: zoom" );
                 ui.label( "Click: seleziona oggetto" );

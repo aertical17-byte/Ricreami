@@ -25,7 +25,7 @@ jobs:
       - name: Test core
         run: cargo test --quiet -p ricreami-core
       - name: Check desktop app
-        run: cargo check --quiet -p ricreami-app
+        run: cargo check --quiet --message-format=short -p ricreami-app
 
   wasm:
     runs-on: ubuntu-latest

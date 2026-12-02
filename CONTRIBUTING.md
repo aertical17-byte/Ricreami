@@ -58,5 +58,5 @@ fixed for now; exposing them needs a primitive-parameters field on Command.
 
 ## License
 
-By contributing you agree that your work is licensed under MIT OR Apache-2.0,
+By contributing you agree that your work is licensed under the MIT license,
 the same terms as the project.
