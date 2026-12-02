@@ -1,4 +1,7 @@
 /target
+/dist
+/build
+/icons
 *.ric.json
 *.glb
 *.obj

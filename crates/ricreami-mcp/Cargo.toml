@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+authors.workspace = true
 description = "MCP stdio server that drives a live Ricreami scene"
 
 [[bin]]

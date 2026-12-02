@@ -149,18 +149,48 @@ sudo apt-get install -y build-essential pkg-config \
   libxkbcommon-dev libx11-dev libgl1-mesa-dev
 ```
 
-### Prebuilt binaries
+### Prebuilt packages
 
-Release builds for Linux, macOS and Windows are produced by
-`.github/workflows/release.yml`. Open the repository's **Releases** page and
-download the archive for your platform, then unpack it and run `ricreami`.
+Every release ships installers for the three desktop platforms. They are built by
+`.github/workflows/release.yml` from the same commit, so the binaries match the
+source you are reading.
 
-When running a downloaded binary on Linux or macOS you may need to mark it
-executable:
+| Platform | File | How to install |
+| --- | --- | --- |
+| macOS 11+ (Apple Silicon) | `Ricreami-<version>-macos-aarch64.dmg` | Open the image, drag **Ricreami** onto **Applications** |
+| Windows 10/11 (x64) | `Ricreami-<version>-windows-x86_64-setup.exe` | Run the installer wizard; Start Menu and optional desktop shortcut, uninstall from *Apps* |
+| Linux (portable) | `Ricreami-<version>-linux-x86_64.AppImage` | `chmod +x` the file and run it |
+| Debian / Ubuntu | `Ricreami-<version>-linux-amd64.deb` | `sudo apt install ./Ricreami-<version>-linux-amd64.deb` |
+| Any | `…-linux-x86_64.tar.gz`, `…-windows-x86_64.zip`, `…-macos-aarch64.tar.gz` | Raw binaries, no installer |
+
+`ricreami-mcp`, the MCP server, is packaged next to `ricreami` in every one of
+them.
+
+**macOS.** The `.app` inside the disk image carries an ad-hoc signature, which is
+what Apple Silicon requires to launch a locally built binary. Gatekeeper still
+treats it as an unidentified developer: right-click the app and choose *Open* the
+first time, or allow it under *System Settings → Privacy & Security*.
+
+**Windows.** The installer is a standard Inno Setup wizard (per-user install by
+default, no admin prompt). It is not code-signed, so SmartScreen shows *Windows
+protected your PC* on first run: choose *More info → Run anyway*, or build from
+source if you prefer.
+
+**Linux.** The AppImage needs no installation and no root. The `.deb` pulls
+`libxkbcommon0`, `libgl1` and `libx11-6`, which every desktop system already has.
+
+### Verifying a download
+
+Each release includes `SHA256SUMS.txt`:
 
 ```bash
-chmod +x ricreami ricreami-mcp
+sha256sum -c SHA256SUMS.txt        # Linux
+shasum -a 256 -c SHA256SUMS.txt    # macOS
+certutil -hashfile <file> SHA256   # Windows
 ```
+
+If a digest does not match, do not run the file: download it again from the
+release page and, if it still fails, open an issue.
 
 `scripts/install.sh` automates the download of the latest release on Linux and
 macOS:
@@ -297,7 +327,8 @@ native editor operate on identical geometry.
 │   └── ricreami-wasm           wasm-bindgen bindings
 ├── docs                        architecture, MCP reference, command reference
 ├── examples                    agent sessions and command snippets
-├── assets                      logo and images
+├── assets                      logo and disk image background (SVG sources)
+├── packaging                   macOS bundle + dmg, Windows Inno Setup, Linux AppImage/deb
 ├── scripts                     install helper
 └── .github/workflows           CI and release builds
 ```

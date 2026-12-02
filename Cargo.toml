@@ -6,6 +6,7 @@ resolver = "2"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+authors = ["Ricreami contributors"]
 repository = "https://github.com/aertical17-byte/Ricreami"
 rust-version = "1.88"
 

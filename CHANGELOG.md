@@ -37,7 +37,16 @@ First working release.
   `sceneJson`, `setSceneJson`, `render`, `projectScene`).
 - CI on GitHub Actions: `cargo check` for all crates, core tests, and a WASM
   target check.
-- Release workflow building binaries for Linux, macOS and Windows on `v*` tags.
+- Release workflow building installers for all three desktop platforms on `v*`
+  tags, on manual runs, and on version changes to `Cargo.toml`:
+  - macOS `.dmg` with a styled window (background, icon layout, Applications
+    drop link) and an ad-hoc signed `Ricreami.app` bundle.
+  - Windows `.exe` installer built with Inno Setup: welcome/license wizard pages,
+    Start Menu entry, optional desktop shortcut, uninstaller; plus a portable zip.
+  - Linux `.AppImage`, `.deb` (with desktop entry and icon) and a tarball.
+  - `SHA256SUMS.txt` with the digest of every published file.
+- Icons generated at build time from the SVG sources (`assets/logo.svg`,
+  `assets/dmg-background.svg`) into PNG, ICO and ICNS.
 
 ### Known limitations
 

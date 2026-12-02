@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ricreami
+GenericName=3D Studio
+Comment=Blender-inspired 3D studio written in Rust
+Exec=ricreami
+Icon=ricreami
+Terminal=false
+Categories=Graphics;3DGraphics;
+StartupNotify=true

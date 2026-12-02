@@ -1,9 +1,17 @@
 name: Release
 
+# Triggered by:
+#   - a v* tag (canonical release)
+#   - a manual run from the Actions tab
+#   - a push to main that changes Cargo.toml (i.e. a version change), so a
+#     release can be produced without creating a tag by hand
 on:
   push:
     tags:
       - "v*"
+    branches: [ main ]
+    paths:
+      - Cargo.toml
   workflow_dispatch:
     inputs:
       version:
@@ -15,111 +23,215 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: linux-x86_64
-            archive: ricreami-linux-x86_64.tar.gz
-          - os: macos-latest
-            target: macos-aarch64
-            archive: ricreami-macos-aarch64.tar.gz
-          - os: windows-latest
-            target: windows-x86_64
-            archive: ricreami-windows-x86_64.zip
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Linux dependencies
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Build release binaries
-        run: cargo build --release -p ricreami-app -p ricreami-mcp
-
-      - name: Package (unix)
-        if: matrix.os != 'windows-latest'
-        run: |
-          mkdir -p dist
-          cp target/release/ricreami dist/
-          cp target/release/ricreami-mcp dist/
-          cp README.md LICENSE CHANGELOG.md dist/
-          tar -czf "${{ matrix.archive }}" -C dist .
-
-      - name: Package (windows)
-        if: matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item target/release/ricreami.exe dist/
-          Copy-Item target/release/ricreami-mcp.exe dist/
-          Copy-Item README.md, LICENSE, CHANGELOG.md dist/
-          Compress-Archive -Path dist/* -DestinationPath "${{ matrix.archive }}"
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.target }}
-          path: ${{ matrix.archive }}
-          if-no-files-found: error
-
-  publish:
-    name: publish release
-    needs: build
+  version:
+    name: resolve version
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Resolve version
-        id: v
+      - id: v
         shell: bash
         run: |
-          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             version="${GITHUB_REF_NAME#v}"
           elif [ -n "${{ inputs.version }}" ]; then
             version="${{ inputs.version }}"
           else
             version="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')"
           fi
-          echo "resolved version: ${version}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          echo "resolved version ${version}"
 
+  icons:
+    name: generate icons
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin icoutils icnsutils
+      - name: Render icons from the SVG sources
+        run: |
+          mkdir -p icons
+          rsvg-convert -w 1024 -h 1024 assets/logo.svg -o icons/ricreami-1024.png
+          for size in 512 256 128 64 32; do
+            rsvg-convert -w "$size" -h "$size" assets/logo.svg -o "icons/ricreami-${size}.png"
+          done
+          cp icons/ricreami-256.png icons/ricreami.png
+          icotool -c -o icons/ricreami.ico \
+            icons/ricreami-256.png icons/ricreami-128.png \
+            icons/ricreami-64.png icons/ricreami-32.png
+          png2icns icons/AppIcon.icns \
+            icons/ricreami-512.png icons/ricreami-256.png \
+            icons/ricreami-128.png icons/ricreami-32.png
+          rsvg-convert -w 640 -h 420 assets/dmg-background.svg -o icons/dmg-background.png
+          ls -l icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icons
+          path: icons/
+
+  linux:
+    name: linux x86_64
+    needs: [version, icons]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: icons
+          path: icons
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build binaries
+        run: cargo build --release -p ricreami-app -p ricreami-mcp
+      - name: Package AppImage
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/linux/appimage.sh "$VERSION"
+      - name: Package .deb
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/linux/deb.sh "$VERSION"
+      - name: Package tarball
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tar -czf "dist/Ricreami-${VERSION}-linux-x86_64.tar.gz" \
+            -C target/release ricreami ricreami-mcp
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS arm64
+    needs: [version, icons]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: icons
+          path: icons
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build binaries
+        run: cargo build --release -p ricreami-app -p ricreami-mcp
+      - name: Install create-dmg
+        run: brew install create-dmg
+      - name: Build the app bundle and disk image
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          chmod +x packaging/macos/bundle.sh
+          bash packaging/macos/bundle.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist/*.dmg
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: windows x86_64
+    needs: [version, icons]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: icons
+          path: icons
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build binaries
+        run: cargo build --release -p ricreami-app -p ricreami-mcp
+      - name: Build the installer with Inno Setup
+        shell: pwsh
+        env:
+          RICREAMI_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found on the runner" }
+          & $iscc "packaging\windows\ricreami.iss"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $setup = "dist\Ricreami-$env:RICREAMI_VERSION-windows-x86_64-setup.exe"
+          if (-not (Test-Path $setup)) { throw "installer was not produced" }
+          Get-Item $setup | Select-Object Name, Length
+      - name: Package portable zip
+        shell: pwsh
+        env:
+          RICREAMI_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          Compress-Archive -Path target\release\ricreami.exe,
+            target\release\ricreami-mcp.exe, README.md, LICENSE `
+            -DestinationPath "dist\Ricreami-$env:RICREAMI_VERSION-windows-x86_64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    name: publish release
+    needs: [version, linux, macos, windows]
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-
-      - name: Collect archives
+      - name: Collect artifacts and checksums
         run: |
           mkdir -p release
-          find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' \) -exec cp {} release/ \;
-          ls -l release
-
-      - name: Create GitHub release
+          find artifacts -type f \( \
+            -name '*.dmg' -o -name '*.exe' -o -name '*.AppImage' \
+            -o -name '*.deb' -o -name '*.tar.gz' -o -name '*.zip' \) \
+            -exec cp {} release/ \;
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          ls -l
+      - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.v.outputs.tag }}
-          name: Ricreami ${{ steps.v.outputs.tag }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Ricreami ${{ needs.version.outputs.tag }}
           files: release/*
           generate_release_notes: true
           body: |
-            Ricreami ${{ steps.v.outputs.tag }}
+            Ricreami ${{ needs.version.outputs.tag }}
 
-            Download the archive for your platform, unpack it, and run `ricreami`.
-            `ricreami-mcp` is the MCP stdio server; see the README for client setup.
+            | Platform | File | Notes |
+            | --- | --- | --- |
+            | macOS (Apple Silicon) | `Ricreami-*-macos-aarch64.dmg` | Open the image, drag Ricreami into Applications |
+            | Windows 10/11 | `Ricreami-*-windows-x86_64-setup.exe` | Installer with uninstaller; portable `.zip` also included |
+            | Linux | `Ricreami-*-linux-x86_64.AppImage` | Portable, `chmod +x` and run |
+            | Debian/Ubuntu | `Ricreami-*-linux-amd64.deb` | `sudo apt install ./Ricreami-*.deb` |
+            | Any | `Ricreami-*-*.tar.gz` / `.zip` | Raw binaries, no installer |
 
-            Verify the build yourself with `cargo check --workspace --all-targets`
-            and `cargo test -p ricreami-core`.
+            `ricreami-mcp` (the MCP stdio server) ships next to `ricreami` in every package.
+
+            **Integrity.** `SHA256SUMS.txt` lists the digest of every file above.
+            Check it before running a download:
+
+            ```bash
+            sha256sum -c SHA256SUMS.txt
+            ```
+
+            **Signing.** These builds are not code-signed: macOS uses an ad-hoc
+            signature (enough to launch on Apple Silicon) and Windows shows the
+            usual SmartScreen prompt for a new application. Verify the checksums
+            and the source in this repository before running anything.
