@@ -1,17 +1,14 @@
 name: Release
 
-# Triggered by:
-#   - a v* tag (canonical release)
-#   - a manual run from the Actions tab
-#   - a push to main that changes Cargo.toml (i.e. a version change), so a
-#     release can be produced without creating a tag by hand
+# Runs on a v* tag or from the Actions tab. On a normal push to main the version
+# job decides whether a release is still missing for the version in Cargo.toml,
+# and the build jobs are skipped when it already exists.
 on:
   push:
     tags:
       - "v*"
-    branches: [ main ]
-    paths:
-      - Cargo.toml
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       version:
@@ -29,24 +26,37 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       tag: ${{ steps.v.outputs.tag }}
+      needs_release: ${{ steps.v.outputs.needs_release }}
     steps:
       - uses: actions/checkout@v4
       - id: v
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             version="${GITHUB_REF_NAME#v}"
+            needs_release="true"
           elif [ -n "${{ inputs.version }}" ]; then
             version="${{ inputs.version }}"
+            needs_release="true"
           else
             version="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')"
+            if gh release view "v${version}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              needs_release="false"
+            else
+              needs_release="true"
+            fi
           fi
+          echo "version ${version} (release needed: ${needs_release})"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=v${version}" >> "$GITHUB_OUTPUT"
-          echo "resolved version ${version}"
+          echo "needs_release=${needs_release}" >> "$GITHUB_OUTPUT"
 
   icons:
     name: generate icons
+    needs: version
+    if: needs.version.outputs.needs_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,6 +88,7 @@ jobs:
   linux:
     name: linux x86_64
     needs: [version, icons]
+    if: needs.version.outputs.needs_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,6 +128,7 @@ jobs:
   macos:
     name: macOS arm64
     needs: [version, icons]
+    if: needs.version.outputs.needs_release == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +159,7 @@ jobs:
   windows:
     name: windows x86_64
     needs: [version, icons]
+    if: needs.version.outputs.needs_release == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -166,7 +179,6 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found on the runner" }
           & $iscc "packaging\windows\ricreami.iss"
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
           $setup = "dist\Ricreami-$env:RICREAMI_VERSION-windows-x86_64-setup.exe"
           if (-not (Test-Path $setup)) { throw "installer was not produced" }
           Get-Item $setup | Select-Object Name, Length
@@ -189,6 +201,7 @@ jobs:
   publish:
     name: publish release
     needs: [version, linux, macos, windows]
+    if: needs.version.outputs.needs_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
