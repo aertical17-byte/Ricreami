@@ -78,9 +78,18 @@ with no build step and no generated HTML.
 - `docs/_sidebar.md` and `docs/_navbar.md` define the navigation,
   `docs/assets/theme.css` applies the editor's palette.
 
-That address is the standard GitHub Pages location for this repository; it starts
-serving once Pages is switched on (*Settings → Pages → Source: GitHub Actions*).
-Until then, read the pages in the repository, or serve them locally:
+That address is the GitHub Pages location for this repository. To turn it on:
+
+1. The repository must be **public** — Pages for private repositories requires a
+   paid plan.
+2. *Settings → Pages → Source: **Deploy from a branch***, branch `main`, folder
+   `/docs`.
+
+There is deliberately no workflow for this: a branch deployment needs no CI, and
+`docs/.nojekyll` makes Pages serve the files Docsify fetches (`_sidebar.md`,
+`_navbar.md`, `_coverpage.md`).
+
+Until Pages is on, read the same pages in the repository, or serve them locally:
 
 ```bash
 python3 -m http.server -d docs 8080    # then open http://localhost:8080
@@ -88,11 +97,6 @@ python3 -m http.server -d docs 8080    # then open http://localhost:8080
 
 Opening `docs/index.html` directly from the filesystem does not work: Docsify
 fetches the Markdown over HTTP, so it needs a server.
-
-Note: GitHub Pages for a **private** repository requires a paid plan. With the
-repository private on a free account, use the local server above (or make the
-repository public) — `.github/workflows/docs.yml` is already set up for the moment
-Pages becomes available.
 
 ## How it works
 

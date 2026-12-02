@@ -39,7 +39,8 @@ First working release.
   target check.
 - Documentation site in `docs/` built with Docsify (copy `docs/` behind any static
   server): overview, install, usage, MCP reference and architecture, with a dark
-  palette matching the editor and a GitHub Pages workflow.
+  palette matching the editor. Published with GitHub Pages from the `docs` folder,
+  so it needs no build step and no CI.
 - Release workflow building installers for all three desktop platforms on `v*`
   tags, on manual runs, and on version changes to `Cargo.toml`:
   - macOS `.dmg` with a styled window (background, icon layout, Applications
