@@ -401,7 +401,7 @@ native editor operate on identical geometry.
 
 ## Status and limitations
 
-Version **0.1.0**. The engine, editor, MCP server and WASM bindings are
+Version **0.1.1**. The engine, editor, MCP server and WASM bindings are
 implemented and covered by CI (`cargo check` for every crate, including the WASM
 target, and the core test suite).
 

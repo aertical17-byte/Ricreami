@@ -4,6 +4,21 @@ All notable changes to Ricreami are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-02
+
+First public packaged release.
+
+### Changed
+
+- Repository is public, so GitHub Actions and GitHub Pages are available.
+- Documentation is served from the `docs` folder on `main` (branch deployment),
+  at https://aertical17-byte.github.io/Ricreami/.
+
+### Fixed
+
+- Editor compiles on all targets (`rust` and `wasm` jobs are green), and the
+  Desktop docs theme now uses Docsify 5 CSS variables.
+
 ## [0.1.0] - 2026-10-23
 
 First working release.
