@@ -1,0 +1,9 @@
+# Netlify configuration for the Docsify documentation site.
+#
+# Docsify needs no build step: publish the docs/ directory as-is. Deployable
+# with one API call (POST /api/v1/sites with a zip), useful when branch-based
+# GitHub Pages is unavailable.
+#
+# Routing: deliberately no catch-all redirect to index.html. Docsify fetches
+# README.md, _sidebar.md and every page over HTTP, so rewriting unknown paths to
+# the app shell would silently break those requests.
