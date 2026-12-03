@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="96" height="96" alt="Ricreami">
+
 # Ricreami
 
 > A Blender-inspired 3D studio written in Rust.
