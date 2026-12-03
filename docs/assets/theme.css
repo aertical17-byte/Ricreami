@@ -92,14 +92,60 @@ body {
   color: var(--theme-color);
 }
 
-/* Keyboard hints and inline quotes read better slightly dimmed. */
+/* Keyboard hints read better slightly dimmed. */
 .markdown-section kbd {
   background: #2b2b30;
   border: 1px solid var(--border-color);
   color: #dcdcde;
 }
 
-/* Keep long command lines from forcing a horizontal scrollbar. */
-.markdown-section pre > code {
-  white-space: pre;
+/* Headings written entirely in code (### `tool`) must keep heading scale;
+ * the inline-code rule would otherwise shrink them to body text. */
+.markdown-section :is(h1, h2, h3, h4, h5, h6) code {
+  font-size: inherit;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+/* Cover call-to-action buttons.
+ * Docsify 5 only gives button chrome to `.button`, which Markdown links cannot
+ * request, so the two cover links are styled here: the first filled, the second
+ * outlined. */
+section.cover .cover-main > p:last-child a {
+  display: inline-block;
+  margin: 0.35em 0.4em 0;
+  padding: 0.55em 1.7em;
+  border: 1px solid var(--theme-color);
+  border-radius: 100vh;
+  color: var(--theme-color);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--duration-fast, 150ms) ease,
+    color var(--duration-fast, 150ms) ease;
+}
+
+section.cover .cover-main > p:last-child a:hover {
+  background: var(--theme-color);
+  color: #1d1d1f;
+}
+
+section.cover .cover-main > p:last-child a:first-child {
+  background: var(--theme-color);
+  color: #1d1d1f;
+}
+
+section.cover .cover-main > p:last-child a:first-child:hover {
+  background: transparent;
+  color: var(--theme-color);
+}
+
+/* The sidebar toggle is a 22px strip; at default contrast it disappears against
+ * the dark sidebar. */
+:root {
+  --sidebar-toggle-bg: #2b2b30;
+  --sidebar-toggle-color: #dcdcde;
+  --sidebar-toggle-bg-hover: var(--theme-color);
+  --sidebar-toggle-color-hover: #1d1d1f;
 }

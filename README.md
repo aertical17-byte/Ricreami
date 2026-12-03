@@ -78,17 +78,12 @@ with no build step and no generated HTML.
 - `docs/_sidebar.md` and `docs/_navbar.md` define the navigation,
   `docs/assets/theme.css` applies the editor's palette.
 
-That address needs one setting, because GitHub refuses to create a Pages site
-from a workflow token (verified: `Resource not accessible by integration`):
+That address is live: GitHub Pages serves `docs/` from `main` (branch deployment),
+so a push to the documentation is published without any CI run. `docs/.nojekyll`
+is what stops Jekyll from dropping the files Docsify fetches (`_sidebar.md`,
+`_navbar.md`, `_coverpage.md`).
 
-*Settings → Pages → Source: **Deploy from a branch***, branch `main`, folder
-`/docs` → Save. Page then appears within a minute; no CI runs, and every later
-push to `docs/` is published on its own.
-
-`docs/.nojekyll` is what stops Jekyll from dropping the files Docsify fetches
-(`_sidebar.md`, `_navbar.md`, `_coverpage.md`).
-
-Until that is set, read the same pages in the repository, or serve them locally:
+To read the same pages offline:
 
 ```bash
 python3 -m http.server -d docs 8080    # then open http://localhost:8080
